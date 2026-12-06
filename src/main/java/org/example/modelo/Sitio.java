@@ -28,4 +28,5 @@ public class Sitio {
     public String getUbicacion() {
         return ubicacion;
     }
+    @Override public String toString() { return nombre + " (" + ubicacion + ")"; }
 }
