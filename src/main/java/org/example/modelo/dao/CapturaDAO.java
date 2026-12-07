@@ -2,6 +2,7 @@ package org.example.modelo.dao;
 
 import org.example.modelo.Captura;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -43,6 +44,33 @@ public class CapturaDAO {
             consulta.setInt(1, idUsuario);
             return leerCapturas(consulta);
         }
+    }
+
+    public record ResumenEspecie(String especie, long cantidad, BigDecimal pesoMaximoKg) {}
+
+    public List<ResumenEspecie> informePorEspecie(int idUsuario, String especie, Integer idSitio)
+            throws SQLException {
+        String sql = "SELECT especie, COUNT(*) AS cantidad, MAX(peso_kg) AS peso_maximo "
+                + "FROM captura WHERE id_usuario = ?";
+        String filtro = especie == null ? "" : especie.trim();
+        if (!filtro.isEmpty()) sql += " AND especie = ?";
+        if (idSitio != null) sql += " AND id_sitio = ?";
+        sql += " GROUP BY especie ORDER BY cantidad DESC, especie";
+
+        List<ResumenEspecie> resumen = new ArrayList<>();
+        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setInt(1, idUsuario);
+            int parametro = 2;
+            if (!filtro.isEmpty()) consulta.setString(parametro++, filtro);
+            if (idSitio != null) consulta.setInt(parametro, idSitio);
+            try (ResultSet filas = consulta.executeQuery()) {
+                while (filas.next()) {
+                    resumen.add(new ResumenEspecie(filas.getString("especie"),
+                            filas.getLong("cantidad"), filas.getBigDecimal("peso_maximo")));
+                }
+            }
+        }
+        return resumen;
     }
 
     public List<Captura> listarPorEspecie(int idUsuario, String especie) throws SQLException {
