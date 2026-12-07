@@ -39,6 +39,31 @@ public class CapturaDAO {
         }
     }
 
+    public boolean actualizar(int idUsuario, Captura captura) throws SQLException {
+        String sql = "UPDATE captura SET id_sitio = ?, especie = ?, fecha = ?, "
+                + "talla_cm = ?, peso_kg = ?, cebo = ? WHERE id_captura = ? AND id_usuario = ?";
+        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setInt(1, captura.getIdSitio());
+            consulta.setString(2, captura.getEspecie());
+            consulta.setDate(3, Date.valueOf(captura.getFecha()));
+            consulta.setDouble(4, captura.getTallaCm());
+            consulta.setDouble(5, captura.getPesoKg());
+            consulta.setString(6, captura.getCebo());
+            consulta.setInt(7, captura.getIdCaptura());
+            consulta.setInt(8, idUsuario);
+            return consulta.executeUpdate() == 1;
+        }
+    }
+
+    public boolean eliminar(int idUsuario, int idCaptura) throws SQLException {
+        String sql = "DELETE FROM captura WHERE id_usuario = ? AND id_captura = ?";
+        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setInt(1, idUsuario);
+            consulta.setInt(2, idCaptura);
+            return consulta.executeUpdate() == 1;
+        }
+    }
+
     public List<Captura> listarPorUsuario(int idUsuario) throws SQLException {
         try (PreparedStatement consulta = conexion.prepareStatement(CONSULTA_USUARIO + ORDEN)) {
             consulta.setInt(1, idUsuario);
@@ -46,11 +71,13 @@ public class CapturaDAO {
         }
     }
 
-    public record ResumenEspecie(String especie, long cantidad, BigDecimal pesoMaximoKg) {}
+    public record ResumenEspecie(String especie, long cantidad, BigDecimal pesoMaximoKg,
+                                 BigDecimal pesoMedioKg) {}
 
     public List<ResumenEspecie> informePorEspecie(int idUsuario, String especie, Integer idSitio)
             throws SQLException {
-        String sql = "SELECT especie, COUNT(*) AS cantidad, MAX(peso_kg) AS peso_maximo "
+        String sql = "SELECT especie, COUNT(*) AS cantidad, MAX(peso_kg) AS peso_maximo, "
+                + "AVG(peso_kg) AS peso_medio "
                 + "FROM captura WHERE id_usuario = ?";
         String filtro = especie == null ? "" : especie.trim();
         if (!filtro.isEmpty()) sql += " AND especie = ?";
@@ -66,7 +93,8 @@ public class CapturaDAO {
             try (ResultSet filas = consulta.executeQuery()) {
                 while (filas.next()) {
                     resumen.add(new ResumenEspecie(filas.getString("especie"),
-                            filas.getLong("cantidad"), filas.getBigDecimal("peso_maximo")));
+                            filas.getLong("cantidad"), filas.getBigDecimal("peso_maximo"),
+                            filas.getBigDecimal("peso_medio")));
                 }
             }
         }
