@@ -37,6 +37,7 @@ class VistaSitios extends ComponentesVista {
     ScrollPane pantallaSitios() {
         sitios = new ListView<>();
         soloFavoritos = new CheckBox("Solo mis favoritos");
+        CheckBox marcarAlCrear = new CheckBox("Marcar también como favorito");
         TextField nombre = new TextField();
         nombre.setPromptText("Nombre del sitio");
         TextField ubicacion = new TextField();
@@ -46,12 +47,13 @@ class VistaSitios extends ComponentesVista {
                 nombre.setText(sitio.getNombre());
                 ubicacion.setText(sitio.getUbicacion());
             }
+            marcarAlCrear.setDisable(sitio != null);
         });
         soloFavoritos.setOnAction(e -> {
             try { actualizarSitios(); } catch (SQLException ex) { aviso(Alert.AlertType.ERROR, ex.getMessage()); }
         });
         Button crear = boton("Crear", () -> {
-            control.guardar(null, nombre.getText(), ubicacion.getText());
+            control.guardar(null, nombre.getText(), ubicacion.getText(), marcarAlCrear.isSelected());
             actualizarSitios();
         });
         Button editar = boton("Guardar cambios", () -> {
@@ -73,6 +75,6 @@ class VistaSitios extends ComponentesVista {
                 boton("Marcar favorito", () -> control.favorito(seleccionado(), false)),
                 boton("Quitar favorito", () -> { control.favorito(seleccionado(), true); actualizarSitios(); })),
                 tarjeta("Gestionar sitio", campo("Nombre", nombre), campo("Ubicación", ubicacion),
-                        crear, editar, borrar));
+                        marcarAlCrear, crear, editar, borrar));
     }
 }
