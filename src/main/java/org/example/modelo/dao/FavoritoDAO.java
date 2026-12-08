@@ -16,6 +16,7 @@ public class FavoritoDAO {
         this.conexion = conexion;
     }
 
+    // La clave de la tabla combina usuario y sitio. Si se pulsa dos veces, la consulta mantiene una sola fila para ese favorito.
     public void marcar(int idUsuario, int idSitio) throws SQLException {
         String sql = "INSERT INTO favorito (id_usuario, id_sitio) VALUES (?, ?) "
                 + "ON DUPLICATE KEY UPDATE id_sitio = ?";
@@ -37,6 +38,7 @@ public class FavoritoDAO {
     }
 
     public List<Sitio> listarPorUsuario(int idUsuario) throws SQLException {
+        // El favorito guarda los dos identificadores. Con el JOIN recuperamos el nombre y la ubicación del sitio.
         String sql = "SELECT s.id_sitio, s.id_usuario, s.nombre, s.ubicacion "
                 + "FROM favorito f JOIN sitio s ON s.id_sitio = f.id_sitio "
                 + "WHERE f.id_usuario = ? ORDER BY s.nombre, s.id_sitio";

@@ -44,6 +44,7 @@ class VistaCapturas extends ComponentesVista {
         informe.setEditable(false);
         informe.setWrapText(true);
         informe.setPrefRowCount(4);
+        // Filtramos el historial en Java. Para el resumen, el DAO aplica esos mismos filtros en SQL y agrupa por especie.
         Accion consultar = () -> {
             String especieBuscada = filtro.getText().trim();
             Sitio sitioBuscado = filtroSitio.getValue();
@@ -106,6 +107,7 @@ class VistaCapturas extends ComponentesVista {
         editar.setDisable(true);
         borrar.setDisable(true);
         lista.getSelectionModel().selectedItemProperty().addListener((obs, anterior, c) -> {
+            // Al cambiar la selección, solo habilitamos editar y borrar si la captura pertenece al usuario de la sesión.
             boolean bloqueada = c == null || c.getIdUsuario() != acceso.usuario().getIdUsuario();
             editar.setDisable(bloqueada);
             borrar.setDisable(bloqueada);
@@ -121,6 +123,7 @@ class VistaCapturas extends ComponentesVista {
                         boton("Exportar CSV", () -> exportarInforme(resumen))));
     }
 
+    // El CSV lleva una fila por especie con los datos del último informe que se ha consultado en pantalla.
     private void exportarInforme(List<org.example.modelo.dao.CapturaDAO.ResumenEspecie> filas) {
         if (filas.isEmpty()) throw new IllegalArgumentException("Consulta primero un informe con capturas.");
         javafx.stage.FileChooser selector = new javafx.stage.FileChooser();
@@ -135,6 +138,7 @@ class VistaCapturas extends ComponentesVista {
             for (var fila : filas) {
                 String especie = fila.especie();
                 if (especie.stripLeading().matches("(?s)^[=+@-].*")) especie = "'" + especie;
+                // En el CSV usamos punto y coma porque los pesos llevan coma decimal. Las comillas dentro del nombre se duplican.
                 salida.write(String.format(java.util.Locale.forLanguageTag("es-ES"), "\"%s\";%d;%.3f;%.3f",
                         especie.replace("\"", "\"\""), fila.cantidad(), fila.pesoMedioKg(), fila.pesoMaximoKg()));
                 salida.newLine();
@@ -143,6 +147,7 @@ class VistaCapturas extends ComponentesVista {
             throw new IllegalArgumentException("No se pudo guardar el informe: " + ex.getMessage(), ex);
         }
     }
+    // Abrimos el formulario con los datos actuales. Solo enviamos los cambios al controlador si se confirma el diálogo.
     private void editarCaptura(Captura c) throws SQLException {
         Dialog<ButtonType> dialogo = new Dialog<>();
         dialogo.initOwner(ventana);
@@ -166,6 +171,7 @@ class VistaCapturas extends ComponentesVista {
         control.actualizarCaptura(new Captura(c.getIdCaptura(), c.getIdUsuario(), sitio.getValue().getIdSitio(),
                 especie.getText().trim(), fecha.getValue(), medida(talla), medida(peso), cebo.getText().trim()));
     }
+    // Admitimos tanto 2,5 como 2.5 al introducir la talla o el peso.
     private double medida(TextField campo) {
         try {
             double valor = Double.parseDouble(campo.getText().trim().replace(',', '.'));

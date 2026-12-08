@@ -27,6 +27,7 @@ public class SitioDAO {
     }
 
     public boolean modificar(int idSitio, int idUsuario, String nombre, String ubicacion) throws SQLException {
+        // Comprobamos también el propietario: todos ven los sitios, pero cada usuario solo edita los suyos.
         String sql = "UPDATE sitio SET nombre = ?, ubicacion = ? WHERE id_sitio = ? AND id_usuario = ?";
         try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
             consulta.setString(1, textoObligatorio(nombre));
@@ -46,6 +47,7 @@ public class SitioDAO {
         }
     }
 
+    // Aplicamos la misma validación al crear y al editar para que ni el nombre ni la ubicación queden en blanco.
     private String textoObligatorio(String texto) {
         if (texto == null || texto.trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre y la ubicación son obligatorios.");

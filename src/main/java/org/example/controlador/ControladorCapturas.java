@@ -17,6 +17,7 @@ public class ControladorCapturas {
 
     public void registrar(Captura captura) throws SQLException { capturas().registrar(captura); }
     public void actualizarCaptura(Captura captura) throws SQLException {
+        // Para editar usamos el usuario de la sesión, aunque estemos consultando las capturas de otro pescador.
         if (!capturas().actualizar(acceso.usuario().getIdUsuario(), captura))
             throw new IllegalArgumentException("La captura ya no está disponible para editar.");
     }
@@ -31,6 +32,7 @@ public class ControladorCapturas {
         return capturas().informePorEspecie(pescador.getIdUsuario(), especie,
                 sitio == null ? null : sitio.getIdSitio());
     }
+    // El pescador elegido indica de quién queremos leer las capturas. Consultarlas no cambia la sesión.
     public List<Captura> consultar(Usuario pescador) throws SQLException {
         return capturas().listarPorUsuario(pescador.getIdUsuario());
     }

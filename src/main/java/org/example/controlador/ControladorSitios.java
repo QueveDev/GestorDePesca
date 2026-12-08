@@ -15,9 +15,11 @@ public class ControladorSitios {
 
     private SitioDAO sitios() throws SQLException { return new SitioDAO(ConexionBD.getConnection()); }
     private FavoritoDAO favoritos() throws SQLException { return new FavoritoDAO(ConexionBD.getConnection()); }
+    // La lista general es compartida. Para ver solo los favoritos pasamos al DAO el identificador de quien ha entrado.
     public List<Sitio> listar(boolean favoritosSolo) throws SQLException {
         return favoritosSolo ? favoritos().listarPorUsuario(acceso.usuario().getIdUsuario()) : sitios().listarTodos();
     }
+    // El formulario sirve para las dos operaciones. Si no hay sitio seleccionado, creamos uno a nombre del usuario actual.
     public void guardar(Sitio seleccionado, String nombre, String lugar) throws SQLException {
         if (seleccionado == null) sitios().crear(acceso.usuario().getIdUsuario(), nombre, lugar);
         else if (!sitios().modificar(seleccionado.getIdSitio(), acceso.usuario().getIdUsuario(), nombre, lugar))

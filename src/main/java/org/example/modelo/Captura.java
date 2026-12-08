@@ -12,6 +12,7 @@ public class Captura {
     private final double pesoKg;
     private final String cebo;
 
+    // Usamos este constructor al registrar una captura. MySQL le asignará su identificador al insertarla.
     public Captura(int idUsuario, int idSitio, String especie, LocalDate fecha,
                    double tallaCm, double pesoKg, String cebo) {
         this(0, idUsuario, idSitio, especie, fecha, tallaCm, pesoKg, cebo);

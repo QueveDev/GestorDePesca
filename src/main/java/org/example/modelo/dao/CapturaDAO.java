@@ -28,6 +28,7 @@ public class CapturaDAO {
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            // Cada ? del INSERT recibe un dato de la captura. En JDBC las posiciones empiezan en 1.
             consulta.setInt(1, captura.getIdUsuario());
             consulta.setInt(2, captura.getIdSitio());
             consulta.setString(3, captura.getEspecie());
@@ -39,6 +40,7 @@ public class CapturaDAO {
         }
     }
 
+    // executeUpdate devuelve el número de filas afectadas. Esperamos una porque buscamos por captura y propietario.
     public boolean actualizar(int idUsuario, Captura captura) throws SQLException {
         String sql = "UPDATE captura SET id_sitio = ?, especie = ?, fecha = ?, "
                 + "talla_cm = ?, peso_kg = ?, cebo = ? WHERE id_captura = ? AND id_usuario = ?";
@@ -82,11 +84,13 @@ public class CapturaDAO {
         String filtro = especie == null ? "" : especie.trim();
         if (!filtro.isEmpty()) sql += " AND especie = ?";
         if (idSitio != null) sql += " AND id_sitio = ?";
+        // Agrupamos después de filtrar: cada fila del informe resume una especie.
         sql += " GROUP BY especie ORDER BY cantidad DESC, especie";
 
         List<ResumenEspecie> resumen = new ArrayList<>();
         try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
             consulta.setInt(1, idUsuario);
+            // El primer parámetro es el usuario. Si omitimos la especie, el sitio ocupa la posición 2.
             int parametro = 2;
             if (!filtro.isEmpty()) consulta.setString(parametro++, filtro);
             if (idSitio != null) consulta.setInt(parametro, idSitio);
@@ -119,8 +123,10 @@ public class CapturaDAO {
         }
     }
 
+    // Las consultas por usuario, especie y sitio devuelven las mismas columnas. Aquí convertimos cada fila en un objeto Captura.
     private List<Captura> leerCapturas(PreparedStatement consulta) throws SQLException {
         List<Captura> capturas = new ArrayList<>();
+        // El ResultSet empieza antes de la primera fila. Con next() avanzamos y comprobamos si queda otra captura.
         try (ResultSet filas = consulta.executeQuery()) {
             while (filas.next()) {
                 capturas.add(new Captura(

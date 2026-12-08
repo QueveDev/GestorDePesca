@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS sitio (
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
 ) ENGINE=InnoDB;
 
+-- Cada captura enlaza al pescador que la registra y al sitio elegido, que puede haberlo creado otro usuario.
 CREATE TABLE IF NOT EXISTS captura (
     id_captura INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT NOT NULL,
@@ -28,10 +29,12 @@ CREATE TABLE IF NOT EXISTS captura (
     FOREIGN KEY (id_sitio) REFERENCES sitio(id_sitio)
 ) ENGINE=InnoDB;
 
+-- Varios usuarios pueden marcar el mismo sitio. La clave compuesta impide que un usuario lo marque dos veces.
 CREATE TABLE IF NOT EXISTS favorito (
     id_usuario INT NOT NULL,
     id_sitio INT NOT NULL,
     PRIMARY KEY (id_usuario, id_sitio),
+    -- Al borrar un usuario o un sitio se eliminan también sus filas de esta tabla de favoritos.
     FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
     FOREIGN KEY (id_sitio) REFERENCES sitio(id_sitio) ON DELETE CASCADE
 ) ENGINE=InnoDB;

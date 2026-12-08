@@ -30,6 +30,7 @@ public class VistaPrincipal extends Application {
     }
 
     private void principal() throws SQLException {
+        // Las dos pantallas comparten la lista: al actualizar los sitios también cambian las opciones al registrar una captura.
         var lugares = FXCollections.<Sitio>observableArrayList();
         var sitios = new VistaSitios(ventana, control.sitios, lugares);
         var capturas = new VistaCapturas(ventana, control.capturas, control.acceso, lugares);
@@ -44,7 +45,7 @@ public class VistaPrincipal extends Application {
         BorderPane barra = new BorderPane();
         barra.getStyleClass().add("cabecera");
         VBox identidad = componentes.cabecera(control.acceso.usuario().getNombreUsuario());
-        identidad.setStyle("-fx-padding: 0;");
+        identidad.getStyleClass().add("identidad");
         barra.setLeft(identidad);
         barra.setRight(salir);
         raiz.setTop(barra);

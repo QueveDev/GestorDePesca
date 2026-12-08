@@ -16,6 +16,7 @@ public class ConexionBD {
     }
 
     public static Connection getConnection() throws SQLException {
+        // Los DAO comparten la conexión. La abrimos al primer uso o si la anterior ya se cerró.
         if (conn == null || conn.isClosed()) {
             conn = DriverManager.getConnection(URL, USER, PASSWORD);
         }

@@ -27,6 +27,7 @@ class VistaSitios extends ComponentesVista {
         return sitio;
     }
 
+    // El selector de capturas necesita todos los sitios, aunque en esta pantalla tengamos activado el filtro de favoritos.
     void actualizarSitios() throws SQLException {
         List<Sitio> todos = control.listar(false);
         lugares.setAll(todos);

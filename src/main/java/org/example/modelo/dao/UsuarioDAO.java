@@ -39,6 +39,7 @@ public class UsuarioDAO {
         if (nombre == null || nombre.trim().isEmpty() || clave == null || clave.length == 0) {
             throw new IllegalArgumentException("El nombre y la contraseña son obligatorios.");
         }
+        // Guardamos una sal distinta por usuario para que dos claves iguales no generen el mismo hash.
         byte[] sal = new byte[16];
         AZAR.nextBytes(sal);
         Base64.Encoder encoder = Base64.getEncoder();
@@ -52,6 +53,7 @@ public class UsuarioDAO {
         }
     }
 
+    // Devolvemos Optional.empty() si el usuario no existe o la clave falla. El controlador convierte ese resultado en un error de acceso que muestra la vista.
     public Optional<Usuario> autenticar(String nombre, char[] clave) throws SQLException {
         if (nombre == null || clave == null || clave.length == 0) {
             return Optional.empty();
@@ -68,6 +70,7 @@ public class UsuarioDAO {
         }
     }
 
+    // Recuperamos la sal y las iteraciones guardadas para calcular el hash de la clave introducida y compararlo con el original.
     private static boolean coincide(char[] clave, String hash) {
         if (hash == null) {
             return false;

@@ -14,6 +14,7 @@ class VistaAcceso extends ComponentesVista {
         this.control = control;
     }
 
+    // Al pulsar Entrar se comprueban las credenciales. Si son válidas, alEntrar abre la pantalla principal.
     void abrir(Accion alEntrar) {
         TextField nombre = new TextField();
         PasswordField clave = new PasswordField();
