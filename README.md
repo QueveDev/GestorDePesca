@@ -30,6 +30,7 @@ La base de datos está preparada para MySQL/InnoDB. SQLite no forma parte de la 
 - `controlador`: coordina las operaciones y aplica las reglas de acceso.
 - `vista`: pantallas JavaFX y componentes visuales.
 - `src/main/resources/sql/mysql`: esquema relacional de MySQL.
+- `docs`: memoria técnica y presentación final del proyecto.
 
 Los DAO reciben una `Connection` y usan `PreparedStatement` para sus consultas. Los controladores conectan las vistas con el modelo. La conexión se obtiene desde el Singleton `ConexionBD.getInstance()` (la llamada estática `getConnection()` se conserva para los DAO y controladores existentes) y se cierra al salir.
 
