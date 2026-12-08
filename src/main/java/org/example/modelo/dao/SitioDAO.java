@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,13 +18,23 @@ public class SitioDAO {
     }
 
     public void crear(int idUsuario, String nombre, String ubicacion) throws SQLException {
+        crearYObtenerId(idUsuario, nombre, ubicacion);
+    }
+
+    public int crearYObtenerId(int idUsuario, String nombre, String ubicacion) throws SQLException {
         String sql = "INSERT INTO sitio (id_usuario, nombre, ubicacion) VALUES (?, ?, ?)";
-        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+        try (PreparedStatement consulta = conexion.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             consulta.setInt(1, idUsuario);
             consulta.setString(2, textoObligatorio(nombre));
             consulta.setString(3, textoObligatorio(ubicacion));
             consulta.executeUpdate();
+            try (ResultSet claves = consulta.getGeneratedKeys()) {
+                if (claves.next()) {
+                    return claves.getInt(1);
+                }
+            }
         }
+        throw new SQLException("No se pudo obtener el identificador del sitio creado.");
     }
 
     public boolean modificar(int idSitio, int idUsuario, String nombre, String ubicacion) throws SQLException {
